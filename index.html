@@ -16,8 +16,8 @@
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/cormorant-cyrillic-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/fonts.css?v=4.0">
-  <link rel="stylesheet" href="./style.css?v=4.0">
+  <link rel="stylesheet" href="./assets/fonts.css?v=4.1">
+  <link rel="stylesheet" href="./style.css?v=4.1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -98,18 +98,18 @@
         <div class="section-head">
           <div>
             <p class="kicker"><span class="num">04</span><span class="rule"></span>Модель</p>
-            <h2 id="model-title" class="display">Дом<br><em>в объёме</em></h2>
+            <h2 id="model-title" class="display">Дом и сад<br><em>в объёме</em></h2>
           </div>
-          <p>Прокручивайте: модель снимет этажи по очереди. Или покрутите её сами.</p>
+          <p>Прокручивайте: сначала дом с садом целиком, потом модель снимет этажи по очереди. Или покрутите её сами.</p>
         </div>
       </div>
       <div class="story" id="story">
         <div class="story-stage">
           <div class="viewport" id="viewport" aria-label="Область 3D-модели">
-            <img class="model-fallback" src="assets/house-3d.webp?v=4.0" alt="Дом в Ланье, объёмная модель">
+            <img class="model-fallback" src="assets/house-3d.webp?v=4.1" alt="Дом в Ланье с садом, объёмная модель">
             <div class="viewer-status" id="model-status" role="status">Загружаем модель…</div>
           </div>
-          <div class="story-nav levels" role="group" aria-label="Уровень"><button type="button" data-level="house" aria-label="Дом целиком" aria-pressed="true" disabled><span class="lv-long">Дом целиком</span><span class="lv-short" aria-hidden="true">Дом</span></button><button type="button" data-level="upper" aria-label="Верхний этаж" aria-pressed="false" disabled><span class="lv-long">Верхний этаж</span><span class="lv-short" aria-hidden="true">Верх</span></button><button type="button" data-level="ground" aria-label="Первый этаж" aria-pressed="false" disabled><span class="lv-long">Первый этаж</span><span class="lv-short" aria-hidden="true">Первый</span></button><button type="button" data-level="lower" aria-label="Нижний уровень" aria-pressed="false" disabled><span class="lv-long">Нижний уровень</span><span class="lv-short" aria-hidden="true">Низ</span></button></div>
+          <div class="story-nav levels" role="group" aria-label="Уровень"><button type="button" data-level="house" aria-label="Дом и сад" aria-pressed="true" disabled><span class="lv-long">Дом и сад</span><span class="lv-short" aria-hidden="true">Дом</span></button><button type="button" data-level="upper" aria-label="Верхний этаж" aria-pressed="false" disabled><span class="lv-long">Верхний этаж</span><span class="lv-short" aria-hidden="true">Верх</span></button><button type="button" data-level="ground" aria-label="Первый этаж" aria-pressed="false" disabled><span class="lv-long">Первый этаж</span><span class="lv-short" aria-hidden="true">Первый</span></button><button type="button" data-level="lower" aria-label="Нижний уровень" aria-pressed="false" disabled><span class="lv-long">Нижний уровень</span><span class="lv-short" aria-hidden="true">Низ</span></button></div>
           <div class="story-tools">
             <div class="view-actions" role="group" hidden>
               <button type="button" data-view="rotate-left" aria-label="Повернуть влево">↶</button>
@@ -120,9 +120,9 @@
             </div>
             <button type="button" class="free-toggle" id="free-toggle" aria-pressed="false" disabled>Покрутить модель<span aria-hidden="true">↗</span></button>
           </div>
-          <p class="story-note mono">Мебель и отделка условные — по модели дома. · <a href="assets/lania-house.glb?v=4.0" download>Скачать 3D (GLB)</a></p>
+          <p class="story-note mono">Мебель, отделка и посадки условные — по модели дома. · <a href="assets/lania-house.glb?v=4.1" download>Скачать 3D (GLB)</a></p>
         </div>
-        <div class="story-steps"><article class="story-step" data-step="house"><div class="story-card"><p class="kicker"><span class="num">01 / 04</span><span class="rule"></span>Модель дома</p><h3 class="display">Дом<br><em>целиком</em></h3><p>Три уровня: нижний выходит в сад, на первом этаже — гостиная с кухней и спальня, наверху — вторая спальня и рабочее место. Прокручивайте — снимем этажи по очереди.</p></div></article><article class="story-step" data-step="upper"><div class="story-card"><p class="kicker"><span class="num">02 / 04</span><span class="rule"></span>Верхний этаж</p><h3 class="display">Наверху —<br><em>спальня и кабинет</em></h3><p>Спальня с выходом на веранду, холл с рабочим местом и выходом на крытую веранду, санузел. Стены срезаны — планировка видна целиком.</p></div></article><article class="story-step" data-step="ground"><div class="story-card"><p class="kicker"><span class="num">03 / 04</span><span class="rule"></span>Первый этаж</p><h3 class="display">Гостиная,<br><em>кухня, спальня</em></h3><p>Гостиная с кухней и островом выходит на веранду вдоль всего северного фасада. Рядом — спальня, санузел и прихожая со стиркой.</p></div></article><article class="story-step" data-step="lower"><div class="story-card"><p class="kicker"><span class="num">04 / 04</span><span class="rule"></span>Нижний уровень</p><h3 class="display">Уровень<br><em>у сада</em></h3><p>Кладовая-прачечная, W.C., открытая часть с местом для машины и терраса у сада.</p></div></article></div>
+        <div class="story-steps"><article class="story-step" data-step="house"><div class="story-card"><p class="kicker"><span class="num">01 / 04</span><span class="rule"></span>Дом и сад</p><h3 class="display">Дом<br><em>и сад</em></h3><p>Виноград на перголах обеих веранд, лимоны и вишни с южной стороны, в нижнем саду — газон, гранат и две оливы, которые уже растут на участке, вдоль дорожек — лаванда и розмарин. Прокручивайте — снимем этажи по очереди.</p></div></article><article class="story-step" data-step="upper"><div class="story-card"><p class="kicker"><span class="num">02 / 04</span><span class="rule"></span>Верхний этаж</p><h3 class="display">Наверху —<br><em>спальня и кабинет</em></h3><p>Спальня с выходом на веранду, холл с рабочим местом и выходом на крытую веранду, санузел. Стены срезаны — планировка видна целиком.</p></div></article><article class="story-step" data-step="ground"><div class="story-card"><p class="kicker"><span class="num">03 / 04</span><span class="rule"></span>Первый этаж</p><h3 class="display">Гостиная,<br><em>кухня, спальня</em></h3><p>Гостиная с кухней и островом выходит на веранду вдоль всего северного фасада. Рядом — спальня, санузел и прихожая со стиркой.</p></div></article><article class="story-step" data-step="lower"><div class="story-card"><p class="kicker"><span class="num">04 / 04</span><span class="rule"></span>Нижний уровень</p><h3 class="display">Уровень<br><em>у сада</em></h3><p>Кладовая-прачечная, W.C., открытая часть с местом для машины и терраса у сада.</p></div></article></div>
       </div>
     </section>
 
@@ -247,7 +247,7 @@
       <div class="foot-links"><a class="mono" href="en.html" hreflang="en">English</a><a class="mono" href="#top">Наверх ↑</a></div>
     </div>
   </footer>
-  <script src="./app.js?v=4.0" defer></script>
-  <script type="module" src="./model.js?v=4.0"></script>
+  <script src="./app.js?v=4.1" defer></script>
+  <script type="module" src="./model.js?v=4.1"></script>
 </body>
 </html>

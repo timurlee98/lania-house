@@ -3,7 +3,8 @@ import { OrbitControls } from './vendor/controls/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/environments/RoomEnvironment.js';
 
-// Lania House — 3D model told as a scroll story: whole house, then each level cut at 1.3 m with filled wall sections.
+// Lania House — 3D model told as a scroll story: house and garden, then each level cut at 1.3 m with filled wall sections.
+// The site (storey "site") is cut with the house but has no section fill; plants and street (cats "plants", "street") show only in the uncut views.
 // Frame: x = model x (east), y = height (0 = ground floor level), z = -model y (south).
 
 const viewport = document.querySelector('#viewport');
@@ -26,7 +27,7 @@ const TXT = RU ? {
 
 const CUT_ABOVE_FLOOR = 1.3;
 const STAGES = {
-  house:  { target: [-11.5, 1.2, 1.8],  dir: [-0.78, 0.58, -0.92], radius: 11.5, cut: null },
+  house:  { target: [-6.5, -1.6, 2.6],  dir: [0.62, 0.66, -0.86], radius: 16.5, narrow: 12.5, cut: null },
   upper:  { target: [-11.6, 3.4, 2.6],  dir: [0.42, 1.25, 0.80],  radius: 8.2, cut: 3.20 + CUT_ABOVE_FLOOR },
   ground: { target: [-11.6, 0.3, 2.9],  dir: [0.42, 1.25, 0.80],  radius: 9.4, cut: 0.10 + CUT_ABOVE_FLOOR },
   lower:  { target: [-11.4, -2.9, 1.8], dir: [0.42, 1.25, 0.80],  radius: 9.4, cut: -2.95 + CUT_ABOVE_FLOOR }
@@ -59,11 +60,12 @@ function build(model) {
   scene.environmentIntensity = 0.55;
   scene.add(new THREE.HemisphereLight('#fff6e6', '#a7a08f', 0.9));
   const sun = new THREE.DirectionalLight('#fff1dc', 2.4);
-  sun.position.set(-24, 34, 20);
-  sun.target.position.set(-11.5, 0, 2);
+  sun.position.set(-18, 34, 22);
+  sun.target.position.set(-6, -2, 3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 5, far: 90 });
+  const big = Math.min(window.innerWidth, window.innerHeight) > 700;
+  sun.shadow.mapSize.set(big ? 4096 : 2048, big ? 4096 : 2048);
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 5, far: 110 });
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
@@ -71,7 +73,7 @@ function build(model) {
   // section plane: keeps y <= constant; the dark section fill ("cap") is precomputed per level in the model
   const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
   const caps = {};
-  const meshes = [];
+  const meshes = [], plants = [];
   model.traverse(o => { if (o.isMesh) meshes.push(o); });
   const capMaterial = new THREE.MeshBasicMaterial({ color: '#2c2723', side: THREE.DoubleSide });
   for (const o of meshes) {
@@ -85,6 +87,7 @@ function build(model) {
     }
     o.geometry.computeVertexNormals();
     const mat = o.material;
+    if (cat === 'plants' || cat === 'street') plants.push(o);
     mat.clippingPlanes = [plane];
     mat.clipShadows = true;
     mat.side = THREE.DoubleSide;
@@ -138,6 +141,7 @@ function build(model) {
     const on = h !== null && h !== undefined;
     plane.constant = on ? h : 1000;
     for (const [k, c] of Object.entries(caps)) c.visible = on && k === key;
+    for (const p of plants) p.visible = !on;
   }
 
   function poseFor(key) {
@@ -147,7 +151,8 @@ function build(model) {
     const vfov = THREE.MathUtils.degToRad(FOV);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
     const wide = w > 900;
-    const dist = (wide ? 1 : 1.12) * st.radius / Math.sin(Math.min(vfov * (wide ? 1 : 0.62), hfov * (wide ? 0.62 : 1)) / 2);
+    const radius = !wide && st.narrow ? st.narrow : st.radius; // phones: the whole plot would be too small
+    const dist = (wide ? 1 : 1.12) * radius / Math.sin(Math.min(vfov * (wide ? 1 : 0.62), hfov * (wide ? 0.62 : 1)) / 2);
     const target = new THREE.Vector3(...st.target);
     const pos = new THREE.Vector3(...st.dir).normalize().multiplyScalar(dist).add(target);
     return { target, pos, cut: st.cut };
@@ -228,11 +233,13 @@ function build(model) {
   freeToggle.disabled = false;
   viewport.classList.add('is-ready');
   status.textContent = '';
-  window.__lania = { go, setFree, render };
+  // tests: look from a model-frame camera point at a target (x east, y up, z = -north)
+  const look = (p, t) => { cancelAnimationFrame(anim); camera.position.set(...p); orbit.target.set(...t); camera.lookAt(orbit.target); render(); };
+  window.__lania = { go, setFree, render, look };
 }
 
 try {
-  const gltf = await new GLTFLoader().loadAsync('assets/lania-house.glb?v=4.0');
+  const gltf = await new GLTFLoader().loadAsync('assets/lania-house.glb?v=4.1');
   build(gltf.scene);
 } catch (error) {
   status.textContent = TXT.fail;
