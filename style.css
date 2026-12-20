@@ -346,6 +346,7 @@ ol { padding: 0; list-style: none }
 .free-toggle:disabled { opacity: .55; cursor: default }
 .story-note { position: absolute; z-index: 2; right: var(--pad); bottom: 18px; margin: 0; font-size: .6rem; letter-spacing: .06em; color: var(--muted) }
 .story-note a { color: var(--terra-2) }
+.lv-short { display: none }
 .story-steps { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none }
 .story-step { height: 100vh; height: 100svh; display: flex; align-items: center }
 .story-card { width: min(440px, 33vw); margin-left: max(var(--pad), calc((100vw - 1360px) / 2)); pointer-events: auto }
@@ -360,7 +361,7 @@ ol { padding: 0; list-style: none }
   .story-card .display { font-size: 2.1rem; margin: 8px 0 10px }
   .story-card p:last-child { font-size: .95rem }
   .story-nav { top: 70px; max-width: calc(100% - 16px); overflow-x: auto }
-  .story-nav button { padding: 6px 11px; font-size: .82rem }
+  .story-nav button { padding: 6px 13px; font-size: .86rem }
   .story-tools { bottom: 40px; right: 12px }
   .story-note { right: 12px; left: 12px; bottom: 12px; text-align: right }
 }
@@ -396,6 +397,10 @@ ol { padding: 0; list-style: none }
   .com-list { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .com-list li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0 }
   .com-list li:nth-child(even) { padding-left: 22px; border-left: 1px solid #3b342e }
+}
+@media (max-width: 600px) {
+  .story-nav .lv-long { display: none }
+  .story-nav .lv-short { display: inline }
 }
 @media (max-width: 760px) {
   .det-grid { grid-template-columns: 1fr }

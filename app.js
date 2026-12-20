@@ -241,7 +241,8 @@
     header.classList.toggle('is-solid', pastHero && !dark);
     header.classList.toggle('is-dark', pastHero && dark);
     let cur = -1;
-    sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= innerHeight * 0.35) cur = i; });
+    const line = innerHeight * 0.35;
+    sections.forEach((s, i) => { if (!s) return; const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) cur = i; });
     navLinks.forEach((a, i) => a.classList.toggle('is-active', i === cur));
   }
 
