@@ -320,6 +320,50 @@ ol { padding: 0; list-style: none }
 .place-photo figcaption { color: #b2ad9f; font-size: .66rem }
 .foot-links { display: flex; flex-direction: column; gap: 6px; align-items: end }
 .footer .foot-links a { text-decoration: none; color: #e0a688 }
+/* model story */
+.model { background: var(--cream); color: var(--ink); padding: clamp(70px, 11vh, 140px) 0 0 }
+.model .display em { color: var(--terra) }
+.model .section-head > p { color: var(--ink-2) }
+.story { position: relative; margin-top: clamp(20px, 4vh, 44px) }
+.story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 64% 48%, #f8f4ec 0%, #ece4d6 62%, #ded4c3 100%) }
+.story-stage .viewport { position: absolute; inset: 0; height: auto; background: none; border: 0 }
+.story .viewport canvas { pointer-events: none; cursor: default }
+.story.is-free .viewport canvas { pointer-events: auto; cursor: grab }
+.story.is-free .viewport canvas:active { cursor: grabbing }
+.story-nav { position: absolute; z-index: 2; top: 84px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: nowrap; gap: 2px; padding: 4px; border-radius: 999px; background: rgb(251 248 242 / .88); box-shadow: 0 8px 26px rgb(60 40 20 / .10); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+.story-nav button { min-height: 38px; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; font-size: .9rem; white-space: nowrap }
+.story-nav button:hover:not([aria-pressed="true"], :disabled) { background: #ece4d6 }
+.story-nav button[aria-pressed="true"] { background: var(--ink); color: var(--cream-2) }
+.story-nav button:disabled { opacity: .55; cursor: default }
+.story-tools { position: absolute; z-index: 2; right: var(--pad); bottom: 52px; display: flex; gap: 10px; align-items: center }
+.story .view-actions { position: static; display: flex; gap: 3px; padding: 4px; border-radius: 999px; background: var(--ink) }
+.story .view-actions[hidden] { display: none }
+.story .view-actions button { min-width: 40px; min-height: 38px; padding: 6px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--cream-2); cursor: pointer }
+.story .view-actions button:hover { background: #363c41 }
+.free-toggle { display: inline-flex; gap: 12px; align-items: center; min-height: 46px; padding: 8px 9px 8px 20px; border: 0; border-radius: 999px; background: var(--ink); color: var(--cream-2); cursor: pointer; font-size: .92rem; box-shadow: 0 8px 26px rgb(28 33 38 / .18) }
+.free-toggle span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--terra); color: #fff }
+.free-toggle[aria-pressed="true"] span { transform: rotate(180deg) }
+.free-toggle:disabled { opacity: .55; cursor: default }
+.story-note { position: absolute; z-index: 2; right: var(--pad); bottom: 18px; margin: 0; font-size: .6rem; letter-spacing: .06em; color: var(--muted) }
+.story-note a { color: var(--terra-2) }
+.story-steps { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none }
+.story-step { height: 100vh; height: 100svh; display: flex; align-items: center }
+.story-card { width: min(440px, 33vw); margin-left: max(var(--pad), calc((100vw - 1360px) / 2)); pointer-events: auto }
+.story-card .kicker { color: var(--terra) }
+.story-card .display { font-size: clamp(2.5rem, 4.4vw, 4.4rem); line-height: .98; margin: 14px 0 18px }
+.story-card .display em { color: var(--terra) }
+.story-card p:last-child { color: var(--ink-2); font-size: 1.02rem; line-height: 1.55; max-width: 36ch }
+.story.is-free .story-steps { visibility: hidden }
+@media (max-width: 900px) {
+  .story-step { align-items: flex-end; padding-bottom: 112px }
+  .story-card { width: auto; margin: 0 12px; padding: 16px 18px; border-radius: 12px; background: rgb(251 248 242 / .92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 10px 30px rgb(60 40 20 / .10) }
+  .story-card .display { font-size: 2.1rem; margin: 8px 0 10px }
+  .story-card p:last-child { font-size: .95rem }
+  .story-nav { top: 70px; max-width: calc(100% - 16px); overflow-x: auto }
+  .story-nav button { padding: 6px 11px; font-size: .82rem }
+  .story-tools { bottom: 40px; right: 12px }
+  .story-note { right: 12px; left: 12px; bottom: 12px; text-align: right }
+}
 /* details */
 .details { background: var(--paper); padding: clamp(80px, 12vh, 150px) 0 }
 .det-group { margin: 34px 0 14px; color: var(--terra); font-weight: 400 }

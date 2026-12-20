@@ -1,201 +1,239 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/controls/OrbitControls.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/environments/RoomEnvironment.js';
+
+// Lania House — 3D model told as a scroll story: whole house, then each level cut at 1.3 m with filled wall sections.
+// Frame: x = model x (east), y = height (0 = ground floor level), z = -model y (south).
 
 const viewport = document.querySelector('#viewport');
+const story = document.querySelector('#story');
 const status = document.querySelector('#model-status');
-const summary = document.querySelector('#level-description');
-const sectionToggle = document.querySelector('#section-toggle');
-const levelButtons = [...document.querySelectorAll('[data-level]')];
+const steps = [...document.querySelectorAll('.story-step')];
+const pills = [...document.querySelectorAll('[data-level]')];
+const freeToggle = document.querySelector('#free-toggle');
 const viewButtons = [...document.querySelectorAll('[data-view]')];
-const controlsButtons = [...levelButtons, ...viewButtons];
+const viewActions = document.querySelector('.view-actions');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
 const RU = document.documentElement.lang === 'ru';
 const TXT = RU ? {
-  house: 'Дом целиком.', upper: 'Верхний этаж.', ground: 'Первый этаж.', lower: 'Нижний уровень.',
-  cut: ' Стены срезаны, видна планировка.', canvas: 'Модель дома. Для поворота перетащите её, для увеличения используйте кнопки.',
-  lost: 'Графический контекст недоступен. Перезагрузите страницу для 3D-просмотра.', fail: '3D-просмотр недоступен. Можно скачать модель или посмотреть планы ниже.'
+  canvas: 'Модель дома в Ланье', free: 'Покрутить модель', back: 'Вернуться к рассказу',
+  lost: 'Графический контекст недоступен. Перезагрузите страницу для 3D-просмотра.', fail: '3D-просмотр недоступен. Ниже — планы и кадры дома.'
 } : {
-  house: 'Whole house.', upper: 'Upper floor.', ground: 'Ground floor.', lower: 'Lower level.',
-  cut: ' Walls cut away to show the layout.', canvas: 'House model. Drag to rotate, use the buttons to zoom.',
-  lost: 'Graphics context lost. Reload the page for the 3D view.', fail: '3D view is not available. You can download the model or see the plans below.'
+  canvas: 'Model of the Lania House', free: 'Explore in 3D', back: 'Back to the story',
+  lost: 'Graphics context lost. Reload the page for the 3D view.', fail: '3D view is not available. See the plans and views below.'
 };
-const stages = {
-  house: { target: [-11.4, 1.6, 2.2], direction: [-.85, .72, -1], span: 27, description: TXT.house },
-  upper: { target: [-11.6, 4.2, 3], direction: [-.46, 1.5, .61], span: 19.5, floor: 3.2, description: TXT.upper },
-  ground: { target: [-11.1, 1.1, 2.25], direction: [-.46, 1.5, .61], span: 20.5, floor: .1, description: TXT.ground },
-  lower: { target: [-11.5, -1.9, 1.4], direction: [-.46, 1.5, .61], span: 20.5, floor: -2.95, description: TXT.lower }
-};
-const cutHeight = 1.2;
 
-function makeScene(container, model) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+const CUT_ABOVE_FLOOR = 1.3;
+const STAGES = {
+  house:  { target: [-11.5, 1.2, 1.8],  dir: [-0.78, 0.58, -0.92], radius: 11.5, cut: null },
+  upper:  { target: [-11.6, 3.4, 2.6],  dir: [0.42, 1.25, 0.80],  radius: 8.2, cut: 3.20 + CUT_ABOVE_FLOOR },
+  ground: { target: [-11.6, 0.3, 2.9],  dir: [0.42, 1.25, 0.80],  radius: 9.4, cut: 0.10 + CUT_ABOVE_FLOOR },
+  lower:  { target: [-11.4, -2.9, 1.8], dir: [0.42, 1.25, 0.80],  radius: 9.4, cut: -2.95 + CUT_ABOVE_FLOOR }
+};
+const ORDER = ['house', 'upper', 'ground', 'lower'];
+const FOV = 30;
+
+function catOf(object) {
+  for (let o = object; o; o = o.parent) if (o.userData && o.userData.cat) return o.userData;
+  return {};
+}
+
+function build(model) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setClearColor(0, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  container.append(renderer.domElement);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 250);
-  scene.add(model, new THREE.HemisphereLight('#fff8e0', '#7c9485', 2.25));
-  const sun = new THREE.DirectionalLight('#fff4de', 2.75);
-  sun.position.set(-18, 30, 18);
-  scene.add(sun);
-  const fill = new THREE.DirectionalLight('#dde9f0', .75);
-  fill.position.set(14, 8, -16);
-  scene.add(fill);
-
-  let span = 32;
-  function render() {
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    if (!width || !height) return;
-    if (renderer.domElement.clientWidth !== width || renderer.domElement.clientHeight !== height || !renderer.domElement.style.width) {
-      renderer.setSize(width, height);
-    }
-    const aspect = width / height;
-    const halfHeight = span / (2 * Math.min(aspect, 1.42));
-    camera.left = -halfHeight * aspect;
-    camera.right = halfHeight * aspect;
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-  }
-  const resize = new ResizeObserver(render);
-  resize.observe(container);
-  return {
-    renderer, camera, render,
-    setSpan(value) { span = value; }
-  };
-}
-
-function setLook(camera, target, direction) {
-  camera.position.copy(direction).normalize().multiplyScalar(44).add(target);
-  camera.lookAt(target);
-}
-
-function showViewer(model) {
-  const { renderer, camera, render, setSpan } = makeScene(viewport, model);
+  renderer.localClippingEnabled = true;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  viewport.append(renderer.domElement);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-label', TXT.canvas);
   canvas.setAttribute('role', 'img');
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  scene.add(new THREE.HemisphereLight('#fff6e6', '#a7a08f', 0.9));
+  const sun = new THREE.DirectionalLight('#fff1dc', 2.4);
+  sun.position.set(-24, 34, 20);
+  sun.target.position.set(-11.5, 0, 2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 5, far: 90 });
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun, sun.target);
+
+  // section plane: keeps y <= constant; the dark section fill ("cap") is precomputed per level in the model
+  const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+  const caps = {};
+  const meshes = [];
+  model.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const capMaterial = new THREE.MeshBasicMaterial({ color: '#2c2723', side: THREE.DoubleSide });
+  for (const o of meshes) {
+    const { cat, storey } = catOf(o);
+    if (cat === 'cap') {
+      o.material = capMaterial;
+      o.visible = false;
+      o.renderOrder = 2;
+      caps[storey] = o;
+      continue;
+    }
+    o.geometry.computeVertexNormals();
+    const mat = o.material;
+    mat.clippingPlanes = [plane];
+    mat.clipShadows = true;
+    mat.side = THREE.DoubleSide;
+    mat.flatShading = true;
+    if (cat === 'glass') {
+      Object.assign(mat, { transparent: true, opacity: 0.22, depthWrite: false, roughness: 0.05, metalness: 0 });
+      mat.color.set('#cfe0e3');
+    } else {
+      mat.roughness = cat === 'railings' ? 0.45 : 0.88;
+      mat.metalness = cat === 'railings' ? 0.25 : 0;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+    mat.needsUpdate = true;
+  }
+  scene.add(model);
+
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 400);
   const orbit = new OrbitControls(camera, canvas);
+  orbit.enabled = false;
   orbit.enableDamping = false;
-  orbit.minZoom = .56;
-  orbit.maxZoom = 4;
-  orbit.maxPolarAngle = Math.PI * .83;
-  orbit.zoomSpeed = .8;
+  orbit.minDistance = 6;
+  orbit.maxDistance = 90;
+  orbit.maxPolarAngle = Math.PI * 0.82;
+
+  let offsetX = 0; // eslint-disable-line prefer-const
+  function size() {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return false;
+    if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // leave room for the story text on wide screens: shift the picture right
+    // wide screens: picture right of the story text; narrow screens: picture above the text card
+    offsetX = w > 900 && !orbit.enabled ? -Math.min(w * 0.17, 300) : 0;
+    const offsetY = w <= 900 && !orbit.enabled ? h * 0.12 : 0;
+    if (offsetX || offsetY) camera.setViewOffset(w, h, offsetX, offsetY, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    return true;
+  }
+  let pending = false;
+  function render() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; if (size()) renderer.render(scene, camera); });
+  }
+  new ResizeObserver(() => { fitCurrent(false); }).observe(viewport);
   orbit.addEventListener('change', render);
-  canvas.addEventListener('wheel', event => {
-    if (!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation();
-  }, { capture: true, passive: true });
 
-  const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0));
-  let current = 'house';
-  let currentSpan = stages.house.span;
-  let sectionEnabled = false;
-  let change = 0;
-  function updateSection() {
-    const stage = stages[current];
-    sectionToggle.hidden = current === 'house';
-    const showSection = sectionEnabled && !sectionToggle.hidden;
-    sectionToggle.setAttribute('aria-pressed', String(showSection));
-    if (showSection) cut.constant = stage.floor + cutHeight;
-    renderer.clippingPlanes = showSection ? [cut] : [];
-    summary.textContent = stage.description + (showSection ? TXT.cut : '');
+  function setCut(key) {
+    const h = STAGES[key].cut;
+    const on = h !== null && h !== undefined;
+    plane.constant = on ? h : 1000;
+    for (const [k, c] of Object.entries(caps)) c.visible = on && k === key;
   }
 
-  function switchLevel(key, animate = true) {
+  function poseFor(key) {
+    const st = STAGES[key];
+    const w = viewport.clientWidth || 1, h = viewport.clientHeight || 1;
+    const aspect = w / h;
+    const vfov = THREE.MathUtils.degToRad(FOV);
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
+    const wide = w > 900;
+    const dist = (wide ? 1 : 1.12) * st.radius / Math.sin(Math.min(vfov * (wide ? 1 : 0.62), hfov * (wide ? 0.62 : 1)) / 2);
+    const target = new THREE.Vector3(...st.target);
+    const pos = new THREE.Vector3(...st.dir).normalize().multiplyScalar(dist).add(target);
+    return { target, pos, cut: st.cut };
+  }
+
+  let current = 'house', anim = 0;
+  function go(key, animate = true) {
     current = key;
-    const stage = stages[key];
-    levelButtons.forEach(button => button.setAttribute('aria-pressed', String(key === button.dataset.level)));
-    for (const layer of model.children) {
-      layer.visible = key === 'house' || layer.userData.storey === key;
-    }
-    updateSection();
-
-    cancelAnimationFrame(change);
-    const from = {
-      target: orbit.target.clone(), position: camera.position.clone(),
-      span: currentSpan
-    };
-    const target = new THREE.Vector3(...stage.target);
-    const position = new THREE.Vector3(...stage.direction).normalize().multiplyScalar(44).add(target);
-    const duration = animate && !reducedMotion.matches ? 470 : 0;
-    const started = performance.now();
-    camera.zoom = 1;
-    function frame(time) {
-      const progress = duration ? Math.min((time - started) / duration, 1) : 1;
-      const eased = 1 - (1 - progress) ** 3;
-      orbit.target.lerpVectors(from.target, target, eased);
-      camera.position.lerpVectors(from.position, position, eased);
-      currentSpan = THREE.MathUtils.lerp(from.span, stage.span, eased);
-      setSpan(currentSpan);
-      orbit.update();
+    pills.forEach(p => p.setAttribute('aria-pressed', String(p.dataset.level === key)));
+    const to = poseFor(key);
+    const from = { target: orbit.target.clone(), pos: camera.position.clone() };
+    cancelAnimationFrame(anim);
+    setCut(key);
+    const dur = animate && !reducedMotion.matches ? 900 : 0;
+    const t0 = performance.now();
+    const step = now => {
+      const p = dur ? Math.min((now - t0) / dur, 1) : 1;
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      orbit.target.lerpVectors(from.target, to.target, e);
+      camera.position.lerpVectors(from.pos, to.pos, e);
+      camera.lookAt(orbit.target);
       render();
-      if (progress < 1) change = requestAnimationFrame(frame);
-    }
-    frame(started);
+      if (p < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
   }
+  function fitCurrent(animate) { if (!orbit.enabled) go(current, animate); else render(); }
 
-  function rotate(amount) {
-    const offset = camera.position.clone().sub(orbit.target);
-    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), amount);
-    camera.position.copy(orbit.target).add(offset);
+  // scroll story
+  function activeStep() {
+    let k = steps[0]?.dataset.step || 'house';
+    const mid = window.innerHeight * 0.55;
+    for (const s of steps) if (s.getBoundingClientRect().top < mid) k = s.dataset.step;
+    return k;
+  }
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking || orbit.enabled) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; const k = activeStep(); if (k !== current) go(k); });
+  }, { passive: true });
+  pills.forEach(p => p.addEventListener('click', () => {
+    if (orbit.enabled) { go(p.dataset.level); return; }
+    const s = steps.find(x => x.dataset.step === p.dataset.level);
+    if (s) s.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+  }));
+
+  function setFree(on) {
+    orbit.enabled = on;
+    story.classList.toggle('is-free', on);
+    freeToggle.setAttribute('aria-pressed', String(on));
+    freeToggle.textContent = on ? TXT.back : TXT.free;
+    viewActions.hidden = !on;
+    size();
+    if (!on) go(activeStep());
+    else render();
+  }
+  freeToggle.addEventListener('click', () => setFree(!orbit.enabled));
+  viewButtons.forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.view;
+    if (a === 'reset') { go(current); return; }
+    const off = camera.position.clone().sub(orbit.target);
+    if (a === 'rotate-left' || a === 'rotate-right') off.applyAxisAngle(new THREE.Vector3(0, 1, 0), (a === 'rotate-left' ? -1 : 1) * Math.PI / 6);
+    if (a === 'zoom-in') off.multiplyScalar(1 / 1.25);
+    if (a === 'zoom-out') off.multiplyScalar(1.25);
+    camera.position.copy(orbit.target).add(off);
     orbit.update();
     render();
-  }
-
-  levelButtons.forEach(button => button.addEventListener('click', () => switchLevel(button.dataset.level)));
-  sectionToggle.addEventListener('click', () => {
-    sectionEnabled = !sectionEnabled;
-    updateSection();
-    render();
-  });
-  viewButtons.forEach(button => button.addEventListener('click', () => {
-    const action = button.dataset.view;
-    if (action === 'reset') switchLevel(current, false);
-    if (action === 'rotate-left') rotate(-Math.PI / 6);
-    if (action === 'rotate-right') rotate(Math.PI / 6);
-    if (action === 'zoom-in' || action === 'zoom-out') {
-      camera.zoom = THREE.MathUtils.clamp(camera.zoom * (action === 'zoom-in' ? 1.35 : 1 / 1.35), orbit.minZoom, orbit.maxZoom);
-      render();
-    }
   }));
-  switchLevel('house', false);
-  controlsButtons.forEach(button => { button.disabled = false; });
+
+  canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); viewport.classList.remove('is-ready'); status.textContent = TXT.lost; });
+  canvas.addEventListener('webglcontextrestored', () => { viewport.classList.add('is-ready'); status.textContent = ''; render(); });
+
+  size();
+  current = activeStep();
+  go(current, false);
+  pills.forEach(p => { p.disabled = false; });
+  freeToggle.disabled = false;
   viewport.classList.add('is-ready');
   status.textContent = '';
-  canvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault();
-    viewport.classList.remove('is-ready');
-    status.textContent = TXT.lost;
-    controlsButtons.forEach(button => { button.disabled = true; });
-    sectionToggle.disabled = true;
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    render();
-    viewport.classList.add('is-ready');
-    status.textContent = '';
-    controlsButtons.forEach(button => { button.disabled = false; });
-    sectionToggle.disabled = false;
-  });
+  window.__lania = { go, setFree, render };
 }
 
 try {
-  const { scene: model } = await new GLTFLoader().loadAsync('assets/lania-house.glb?v=3.0');
-  model.traverse(object => {
-    if (!object.isMesh) return;
-    object.material.flatShading = true;
-    if (object.userData.layer === 'windows') {
-      object.material.color.set('#536c69');
-      object.material.roughness = .32;
-    }
-  });
-  showViewer(model);
+  const gltf = await new GLTFLoader().loadAsync('assets/lania-house.glb?v=4.0');
+  build(gltf.scene);
 } catch (error) {
   status.textContent = TXT.fail;
   console.error(error);

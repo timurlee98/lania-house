@@ -230,7 +230,7 @@
 
   /* ---------- header ---------- */
   const header = document.getElementById('top-bar');
-  const darkZones = [...document.querySelectorAll('.comfort, .model, .rooms, .site, .passports, .footer')];
+  const darkZones = [...document.querySelectorAll('.comfort, .rooms, .site, .passports, .footer')];
   const navLinks = [...document.querySelectorAll('.nav a')];
   const sections = navLinks.map(a => document.querySelector(a.getAttribute('href')));
   function onHeader() {

@@ -16,8 +16,8 @@
   <link rel="alternate" hreflang="en" href="en.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/cormorant-cyrillic-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/fonts.css?v=3.0">
-  <link rel="stylesheet" href="./style.css?v=3.0">
+  <link rel="stylesheet" href="./assets/fonts.css?v=4.0">
+  <link rel="stylesheet" href="./style.css?v=4.0">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -97,33 +97,32 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="kicker light"><span class="num">04</span><span class="rule"></span>Модель</p>
+            <p class="kicker"><span class="num">04</span><span class="rule"></span>Модель</p>
             <h2 id="model-title" class="display">Дом<br><em>в объёме</em></h2>
           </div>
-          <p>Поверните дом, откройте любой уровень отдельно.</p>
+          <p>Прокручивайте: модель снимет этажи по очереди. Или покрутите её сами.</p>
         </div>
-        <div class="viewer">
-          <div class="viewer-toolbar">
-            <div class="levels" role="group" aria-label="Уровень"><button type="button" data-level="house" aria-pressed="true" disabled>Дом целиком</button><button type="button" data-level="upper" aria-pressed="false" disabled>Верхний этаж</button><button type="button" data-level="ground" aria-pressed="false" disabled>Первый этаж</button><button type="button" data-level="lower" aria-pressed="false" disabled>Нижний уровень</button></div>
-            <button type="button" class="section-toggle" id="section-toggle" aria-pressed="false" hidden>Срез стен</button>
-          </div>
+      </div>
+      <div class="story" id="story">
+        <div class="story-stage">
           <div class="viewport" id="viewport" aria-label="Область 3D-модели">
-            <img class="model-fallback" src="assets/house-3d.webp?v=3.0" alt="Дом в Ланье, объёмная модель">
+            <img class="model-fallback" src="assets/house-3d.webp?v=4.0" alt="Дом в Ланье, объёмная модель">
             <div class="viewer-status" id="model-status" role="status">Загружаем модель…</div>
-            <div class="view-actions" role="group">
-              <button type="button" data-view="rotate-left" aria-label="Повернуть влево" disabled>↶</button>
-              <button type="button" data-view="rotate-right" aria-label="Повернуть вправо" disabled>↷</button>
-              <button type="button" data-view="zoom-in" aria-label="Приблизить" disabled>+</button>
-              <button type="button" data-view="zoom-out" aria-label="Отдалить" disabled>−</button>
-              <button type="button" data-view="reset" disabled>Сбросить</button>
+          </div>
+          <div class="story-nav levels" role="group" aria-label="Уровень"><button type="button" data-level="house" aria-pressed="true" disabled>Дом целиком</button><button type="button" data-level="upper" aria-pressed="false" disabled>Верхний этаж</button><button type="button" data-level="ground" aria-pressed="false" disabled>Первый этаж</button><button type="button" data-level="lower" aria-pressed="false" disabled>Нижний уровень</button></div>
+          <div class="story-tools">
+            <div class="view-actions" role="group" hidden>
+              <button type="button" data-view="rotate-left" aria-label="Повернуть влево">↶</button>
+              <button type="button" data-view="rotate-right" aria-label="Повернуть вправо">↷</button>
+              <button type="button" data-view="zoom-in" aria-label="Приблизить">+</button>
+              <button type="button" data-view="zoom-out" aria-label="Отдалить">−</button>
+              <button type="button" data-view="reset">Сбросить</button>
             </div>
+            <button type="button" class="free-toggle" id="free-toggle" aria-pressed="false" disabled>Покрутить модель<span aria-hidden="true">↗</span></button>
           </div>
-          <div class="viewer-footer">
-            <p id="level-description" aria-live="polite">Дом целиком.</p>
-            <a href="assets/lania-house.glb?v=3.0" download>Скачать 3D (GLB)</a>
-          </div>
+          <p class="story-note mono">Мебель и отделка условные — по модели дома. · <a href="assets/lania-house.glb?v=4.0" download>Скачать 3D (GLB)</a></p>
         </div>
-        <p class="note">Упрощённая модель дома: лестницы и ограждения показаны в общем виде.</p>
+        <div class="story-steps"><article class="story-step" data-step="house"><div class="story-card"><p class="kicker"><span class="num">01 / 04</span><span class="rule"></span>Модель дома</p><h3 class="display">Дом<br><em>целиком</em></h3><p>Три уровня: нижний выходит в сад, на первом этаже — гостиная с кухней и спальня, наверху — вторая спальня и рабочее место. Прокручивайте — снимем этажи по очереди.</p></div></article><article class="story-step" data-step="upper"><div class="story-card"><p class="kicker"><span class="num">02 / 04</span><span class="rule"></span>Верхний этаж</p><h3 class="display">Наверху —<br><em>спальня и кабинет</em></h3><p>Спальня с выходом на веранду, холл с рабочим местом и выходом на крытую веранду, санузел. Стены срезаны — планировка видна целиком.</p></div></article><article class="story-step" data-step="ground"><div class="story-card"><p class="kicker"><span class="num">03 / 04</span><span class="rule"></span>Первый этаж</p><h3 class="display">Гостиная,<br><em>кухня, спальня</em></h3><p>Гостиная с кухней и островом выходит на веранду вдоль всего северного фасада. Рядом — спальня, санузел и прихожая со стиркой.</p></div></article><article class="story-step" data-step="lower"><div class="story-card"><p class="kicker"><span class="num">04 / 04</span><span class="rule"></span>Нижний уровень</p><h3 class="display">Уровень<br><em>у сада</em></h3><p>Кладовая-прачечная, W.C., открытая часть с местом для машины и терраса у сада.</p></div></article></div>
       </div>
     </section>
 
@@ -248,7 +247,7 @@
       <div class="foot-links"><a class="mono" href="en.html" hreflang="en">English</a><a class="mono" href="#top">Наверх ↑</a></div>
     </div>
   </footer>
-  <script src="./app.js?v=3.0" defer></script>
-  <script type="module" src="./model.js?v=3.0"></script>
+  <script src="./app.js?v=4.0" defer></script>
+  <script type="module" src="./model.js?v=4.0"></script>
 </body>
 </html>
