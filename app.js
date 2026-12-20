@@ -254,9 +254,33 @@
   onScroll(); onHeader();
 
   /* ---------- reveal ---------- */
-  const targets = document.querySelectorAll('.house-grid, .stats > div, .sheets > li, .section-head, .dec-grid > li, .com-list > li, .viewer, .rooms-intro > *, .plans-side, .plan-card, .spec-table, .passports-grid > *, .place-photo');
+  const targets = document.querySelectorAll('.house-grid, .stats > div, .sheets > li, .section-head, .dec-grid > li, .com-list > li, .viewer, .rooms-intro > *, .plans-side, .plan-card, .det-grid, .spec-table, .passports-grid > *, .place-photo');
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     targets.forEach((t, i) => { t.classList.add('reveal'); t.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(t); });
+  }
+
+  /* ---------- details lightbox ---------- */
+  const lbItems = [...document.querySelectorAll('[data-lb]')];
+  const dlg = document.getElementById('lb');
+  if (dlg && lbItems.length && typeof dlg.showModal === 'function') {
+    const lbImg = document.getElementById('lb-img');
+    const lbT = document.getElementById('lb-title');
+    const lbX = document.getElementById('lb-text');
+    const lbC = document.getElementById('lb-count');
+    let cur = 0;
+    const show = k => {
+      cur = (k + lbItems.length) % lbItems.length;
+      const a = lbItems[cur];
+      lbImg.src = a.getAttribute('href'); lbImg.alt = a.dataset.title + '. ' + a.dataset.text;
+      lbT.textContent = a.dataset.title; lbX.textContent = a.dataset.text;
+      lbC.textContent = `${pad(cur + 1)} / ${pad(lbItems.length)}`;
+    };
+    lbItems.forEach((a, k) => a.addEventListener('click', e => { e.preventDefault(); show(k); dlg.showModal(); }));
+    document.getElementById('lb-x').addEventListener('click', () => dlg.close());
+    document.getElementById('lb-p').addEventListener('click', () => show(cur - 1));
+    document.getElementById('lb-n').addEventListener('click', () => show(cur + 1));
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
   }
 })();
